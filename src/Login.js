@@ -1,49 +1,66 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { loginUser } from "./authService";
 import Message from "./Message";
+import "./Auth.css";
 
-function Login() {
+export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState("success");
-  const navigate = useNavigate();
+  const [msg, setMsg] = useState("");
+  const [type, setType] = useState("success");
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setMsg("");
+    setLoading(true);
     try {
-      const result = await loginUser(email, password);
-      if (result === "Login Successful!") {
-        setMessageType("success");
-        setMessage(result);
-        setTimeout(() => navigate("/"), 2000); // redirect after 2s
-      } else {
-        setMessageType("error");
-        setMessage(result);
+      const res = await loginUser(email, password); // response may be object or string
+      const message = res?.message || res || "Login failed";
+      setType(message === "Login Successful!" ? "success" : "error");
+      setMsg(message);
+
+      if (message === "Login Successful!") {
+        if (res.token) localStorage.setItem("token", res.token);
+        // redirect after short delay
+        setTimeout(()=> window.location.href = "/", 1000);
       }
     } catch (err) {
-      setMessageType("error");
-      setMessage("Something went wrong!");
-    }
+      setType("error"); setMsg("Network error. Try again.");
+    } finally { setLoading(false); }
   };
 
   return (
-    <div className="login-container">
-      <h2>Login</h2>
-      <form onSubmit={handleLogin}>
-        <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
-        <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required />
-        <button type="submit">Login</button>
-      </form>
+    <div className="auth-wrap">
+      <div className="auth-card">
+        <div className="auth-title">
+          <div className="brand-dot" />
+          <h2>Welcome back</h2>
+        </div>
 
-      <Message 
-        message={message} 
-        type={messageType} 
-        onClose={() => setMessage("")} 
-      />
+        <div className="auth-sub">Sign in to continue to your account.</div>
+
+        <form className="auth-form" onSubmit={handleLogin}>
+          <div className="input">
+            <input type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)} required />
+          </div>
+
+          <div className="input">
+            <input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required />
+          </div>
+
+          <button className="btn btn-primary" type="submit" disabled={loading}>
+            {loading ? "Signing in..." : "Sign in"}
+          </button>
+
+          <div className="secondary-line">
+            <span className="helper">Don't have an account?</span>
+            <a href="/signup">Create account</a>
+          </div>
+        </form>
+      </div>
+
+      <Message message={msg} type={type} onClose={() => setMsg("")} />
     </div>
   );
 }
-
-export default Login;

@@ -1,72 +1,70 @@
-// src/Signup.js
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { registerUser } from "./authService";
 import Message from "./Message";
+import "./Auth.css";
 
-function Signup() {
+export default function Signup() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState("success");
-  const navigate = useNavigate();
+  const [msg, setMsg] = useState("");
+  const [type, setType] = useState("success");
+  const [loading, setLoading] = useState(false);
 
   const handleSignup = async (e) => {
     e.preventDefault();
+    setMsg("");
+    setLoading(true);
     try {
-      const result = await registerUser(name, email, password); // authService call
-      if (result === "User registered successfully!") {
-        setMessageType("success");
-        setMessage(result);
-        setTimeout(() => navigate("/login"), 2000); // redirect after 2s
-      } else {
-        setMessageType("error");
-        setMessage(result);
+      const res = await registerUser(name, email, password); // expects string or { message }
+      const message = res?.message || res || "Something went wrong";
+      setType(message === "User registered successfully!" ? "success" : "error");
+      setMsg(message);
+      if (message === "User registered successfully!") {
+        // clear fields & optionally redirect
+        setName(""); setEmail(""); setPassword("");
       }
     } catch (err) {
-      setMessageType("error");
-      setMessage("Something went wrong!");
+      setType("error");
+      setMsg("Network error. Try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="signup-container">
-      <h2>Sign Up</h2>
-      <form onSubmit={handleSignup}>
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <button type="submit">Sign Up</button>
-      </form>
+    <div className="auth-wrap">
+      <div className="auth-card">
+        <div className="auth-title">
+          <div className="brand-dot" />
+          <h2>Create your account</h2>
+        </div>
+        <div className="auth-sub">Join NOMANI's KABAB — taste the tradition.</div>
 
-      {message && (
-        <Message
-          message={message}
-          type={messageType}
-          onClose={() => setMessage("")}
-        />
-      )}
+        <form className="auth-form" onSubmit={handleSignup}>
+          <div className="input">
+            <input placeholder="Full name" value={name} onChange={e=>setName(e.target.value)} required />
+          </div>
+
+          <div className="input">
+            <input type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)} required />
+          </div>
+
+          <div className="input">
+            <input type="password" placeholder="Password (min 6 chars)" value={password} onChange={e=>setPassword(e.target.value)} required minLength={6} />
+          </div>
+
+          <button className="btn btn-primary" type="submit" disabled={loading}>
+            {loading ? "Creating..." : "Create account"}
+          </button>
+
+          <div className="secondary-line">
+            By creating you agree to our <span className="helper" style={{color:'rgba(255,255,255,0.7)'}}>Terms</span>
+          </div>
+        </form>
+      </div>
+
+      <Message message={msg} type={type} onClose={() => setMsg("")} />
     </div>
   );
 }
-
-export default Signup;
