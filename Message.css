@@ -1,0 +1,36 @@
+.message {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 14px 20px;
+  border-radius: 10px;
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: slideIn .35s ease;
+}
+
+.message.success {
+  background: linear-gradient(135deg, #28a745, #7ad29a);
+}
+
+.message.error {
+  background: linear-gradient(135deg, #e53935, #ff8a80);
+}
+
+.message .close-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.95);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
