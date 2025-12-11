@@ -1,25 +1,71 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
-import "./Home.css";
+import React, { useEffect, useState } from "react";
+import { getBanners, getRestaurantDetails } from "./homeservice";
+import "./Home.css"; // for animations
 
 export default function Home() {
-  const navigate = useNavigate();
+  const [banners, setBanners] = useState([]);
+  const [restaurant, setRestaurant] = useState(null);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const bannerData = await getBanners();
+        const restaurantData = await getRestaurantDetails();
+
+        setBanners(bannerData);
+        setRestaurant(restaurantData);
+      } catch (error) {
+        console.error("Error loading home data:", error);
+      }
+    };
+
+    loadData();
+  }, []);
 
   return (
-    <div className="home-container">
-      <div className="animated-bg"></div>
+    <div
+      style={{
+        padding: "20px",
+        fontFamily: "Arial, sans-serif",
+        backgroundColor: "#fafafa",
+        minHeight: "100vh",
+      }}
+    >
+      {/* Animated Welcome Text */}
+      <h1 className="rainbow-text" style={{ textAlign: "center", marginBottom: "30px" }}>
+        🏠 Welcome to Nomanis Kabab
+      </h1>
 
-      <div className="content">
-        <div className="logo">NOMANI's KABAB</div>
-        <h1 className="gradient-text">Experience Multi Cuisine</h1>
-        <p className="animated-text">
-          Welcome to NOMANI's KABAB, where the aroma of charcoal-grilled perfection fills the air and authentic flavors tell a story of culinary passion. We specialize in serving mouth-watering, succulent kebabs—from classic Seekh to our signature Afghan Chapli—prepared using time-honored recipes and the freshest locally sourced ingredients. Whether you're dining in our vibrant, casual atmosphere or ordering a convenient takeaway meal, we invite you to experience the rich, diverse tastes of Middle Eastern and Indian cuisine.
-        </p>
+      {/* Banner Slider */}
+      <div className="banner-slider">
+        {banners.length > 0 ? (
+          banners.map((banner) => (
+            <img
+              key={banner.id}
+              src={banner.imageUrl}
+              alt={banner.title}
+              className="banner-img"
+            />
+          ))
+        ) : (
+          <p>Loading banners...</p>
+        )}
+      </div>
 
-        <div className="btn-group">
-          <button className="btn-primary" onClick={() => navigate("/login")}>Sign In</button>
-          <button className="btn-secondary" onClick={() => navigate("/signup")}>Sign Up</button>
+      {/* Restaurant Details */}
+      {restaurant ? (
+        <div className="restaurant-card">
+          <h2>{restaurant.name}</h2>
+          <p>{restaurant.description}</p>
+          <p>📍 {restaurant.address}</p>
         </div>
+      ) : (
+        <p>Loading restaurant details...</p>
+      )}
+
+      {/* Order Button */}
+      <div style={{ textAlign: "center", marginTop: "30px" }}>
+        <button className="order-btn">Order Now</button>
       </div>
     </div>
   );

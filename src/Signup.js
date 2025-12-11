@@ -1,70 +1,83 @@
 import React, { useState } from "react";
-import { registerUser } from "./authService";
-import Message from "./Message";
+import { useNavigate } from "react-router-dom";
 import "./Auth.css";
 
-export default function Signup() {
+function Signup() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [msg, setMsg] = useState("");
-  const [type, setType] = useState("success");
-  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const navigate = useNavigate();
 
   const handleSignup = async (e) => {
     e.preventDefault();
-    setMsg("");
-    setLoading(true);
+
     try {
-      const res = await registerUser(name, email, password); // expects string or { message }
-      const message = res?.message || res || "Something went wrong";
-      setType(message === "User registered successfully!" ? "success" : "error");
-      setMsg(message);
-      if (message === "User registered successfully!") {
-        // clear fields & optionally redirect
-        setName(""); setEmail(""); setPassword("");
+      const response = await fetch("http://localhost:8081/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setMessage("✅ Signup successful!");
+        setTimeout(() => {
+          navigate("/login");  // Redirect after success
+        }, 2000);
+      } else {
+        setMessage("❌ " + result.message);
       }
-    } catch (err) {
-      setType("error");
-      setMsg("Network error. Try again.");
-    } finally {
-      setLoading(false);
+
+    } catch (error) {
+      setMessage("❌ Server error. Please try again.");
+      console.error(error);
     }
   };
 
   return (
-    <div className="auth-wrap">
-      <div className="auth-card">
-        <div className="auth-title">
-          <div className="brand-dot" />
-          <h2>Create your account</h2>
-        </div>
-        <div className="auth-sub">Join NOMANI's KABAB — taste the tradition.</div>
+    <div className="auth-container">
+      <h2>Signup</h2>
 
-        <form className="auth-form" onSubmit={handleSignup}>
-          <div className="input">
-            <input placeholder="Full name" value={name} onChange={e=>setName(e.target.value)} required />
-          </div>
+      <form onSubmit={handleSignup} className="auth-form">
+        <input
+          type="text"
+          placeholder="Enter Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
 
-          <div className="input">
-            <input type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)} required />
-          </div>
+        <input
+          type="email"
+          placeholder="Enter Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
 
-          <div className="input">
-            <input type="password" placeholder="Password (min 6 chars)" value={password} onChange={e=>setPassword(e.target.value)} required minLength={6} />
-          </div>
+        <input
+          type="password"
+          placeholder="Enter Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
 
-          <button className="btn btn-primary" type="submit" disabled={loading}>
-            {loading ? "Creating..." : "Create account"}
-          </button>
+        <button type="submit">Signup</button>
+      </form>
 
-          <div className="secondary-line">
-            By creating you agree to our <span className="helper" style={{color:'rgba(255,255,255,0.7)'}}>Terms</span>
-          </div>
-        </form>
-      </div>
-
-      <Message message={msg} type={type} onClose={() => setMsg("")} />
+      {message && <p className="auth-message">{message}</p>}
     </div>
   );
 }
+
+export default Signup;
